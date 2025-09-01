@@ -1,0 +1,27 @@
+{% extends "blog/layout/base.html" %}
+{% block content %}
+<h2 class="mb-4">Welcome to My Blog</h2>
+
+{% for post in posts %}
+  <div class="card mb-4 shadow-sm">
+    {% if post.image %}
+      <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}"
+           style="height: 200px; object-fit: cover;">
+    {% endif %}
+    <div class="card-body">
+      <h3>{{ post.title }}</h3>
+      <p>{{ post.content|truncatewords:25 }}</p>
+      <a href="{% url 'post_detail' post.slug %}" class="btn btn-primary btn-sm">Read More</a>
+    </div>
+    <div class="card-footer text-muted">
+      By {{ post.author }} | {{ post.created_at|date:"M d, Y" }}
+    </div>
+  </div>
+{% empty %}
+  <p>No posts yet.</p>
+{% endfor %}
+
+<div class="text-center mt-4">
+  <a href="{% url 'post_list' %}" class="btn btn-outline-primary">View All Posts</a>
+</div>
+{% endblock %}

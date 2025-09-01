@@ -1,0 +1,45 @@
+{% extends "blog/layout/base.html" %}
+{% block content %}
+<h2 class="mb-4">All Blog Posts</h2>
+
+{% for post in posts %}
+  <div class="card mb-4 shadow-sm">
+    {% if post.image %}
+      <img src="{{ post.image.url }}" class="card-img-top" alt="{{ post.title }}">
+    {% endif %}
+    <div class="card-body">
+      <h3 class="card-title">{{ post.title }}</h3>
+      <p class="card-text">{{ post.content|truncatewords:40 }}</p>
+      <a href="{% url 'post_detail' post.slug %}" class="btn btn-primary">Read More</a>
+    </div>
+    <div class="card-footer text-muted">
+      By {{ post.author }} | {{ post.created_at|date:"M d, Y" }}
+    </div>
+  </div>
+{% empty %}
+  <p>No posts available.</p>
+{% endfor %}
+
+<!-- Pagination -->
+<div class="mt-4">
+  {% if is_paginated %}
+    <ul class="pagination justify-content-center">
+      {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+        </li>
+      {% endif %}
+      
+      <li class="page-item active">
+        <a class="page-link">{{ page_obj.number }}</a>
+      </li>
+      
+      {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+        </li>
+      {% endif %}
+    </ul>
+  {% endif %}
+</div>
+{% endblock %}

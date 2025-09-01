@@ -1,0 +1,43 @@
+{% extends "blog/layout/base.html" %}
+{% block content %}
+<div class="card mb-4 shadow-sm">
+  {% if object.image %}
+    <img src="{{ object.image.url }}" class="card-img-top" alt="{{ object.title }}">
+  {% endif %}
+  <div class="card-body">
+    <h2>{{ object.title }}</h2>
+    <p>{{ object.content }}</p>
+    <p class="text-muted">By {{ object.author }} | {{ object.created_at|date:"M d, Y" }}</p>
+    
+    {% if user == object.author %}
+      <a href="{% url 'post_edit' object.slug %}" class="btn btn-warning">Edit</a>
+      <a href="{% url 'post_delete' object.slug %}" class="btn btn-danger">Delete</a>
+    {% endif %}
+  </div>
+</div>
+
+<hr>
+<h3>Comments</h3>
+<ul class="list-group mb-3">
+  {% for comment in object.comments.all %}
+    <li class="list-group-item d-flex justify-content-between">
+      <span>{{ comment.text }} <small class="text-muted">- {{ comment.user }}</small></span>
+      {% if user == comment.user %}
+        <a href="{% url 'delete_comment' comment.pk %}" class="btn btn-sm btn-danger">Delete</a>
+      {% endif %}
+    </li>
+  {% empty %}
+    <li class="list-group-item">No comments yet.</li>
+  {% endfor %}
+</ul>
+
+{% if user.is_authenticated %}
+  <form method="post" action="{% url 'add_comment' object.slug %}" class="card p-3 shadow-sm">
+    {% csrf_token %}
+    {{ comment_form.text }}
+    <button type="submit" class="btn btn-primary mt-2">Add Comment</button>
+  </form>
+{% else %}
+  <p><a href="{% url 'login' %}">Login</a> to comment.</p>
+{% endif %}
+{% endblock %}
